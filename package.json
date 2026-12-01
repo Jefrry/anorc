@@ -7,18 +7,8 @@
     "node": ">=22.0.0 <=26.x.x",
     "pnpm": ">=11.0.0"
   },
-  "scripts": {
-    "dev": "pnpm --parallel --filter @desnica/web --filter @desnica/cms dev",
-    "build": "pnpm --recursive --filter @desnica/web --filter @desnica/cms build",
-    "lint": "eslint apps --max-warnings=0",
-    "test": "pnpm --filter @desnica/web test",
-    "typecheck": "pnpm --recursive --filter @desnica/web --filter @desnica/cms typecheck"
-  },
   "devDependencies": {
-    "@eslint/js": "9.39.5",
-    "eslint": "9.39.5",
-    "eslint-plugin-vue": "10.11.1",
-    "globals": "16.5.0",
-    "typescript-eslint": "8.70.1"
+    "esbuild": "0.28.2",
+    "highlight.js": "10.7.3"
   }
 }

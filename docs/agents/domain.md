@@ -17,7 +17,7 @@
 ├── docs/adr/
 │   ├── 0001-example-decision.md
 │   └── 0002-another-decision.md
-└── apps/
+└── theme/
 
 ## Использование терминологии
 

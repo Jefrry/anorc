@@ -1,122 +1,87 @@
-# Desnica
+# Ресурсный центр
 
-Новая PHP-версия на WordPress разрабатывается отдельно в `apps/wordpress`.
-Короткая инструкция для Podman: [apps/wordpress/README.md](apps/wordpress/README.md).
-Ниже описан сохранённый стек Nuxt/Strapi.
+Сайт на WordPress и PHP. В `theme/` лежит тема, в `plugins/` и `mu-plugins/` — плагины.
 
-Базовый pnpm-only monorepo с двумя приложениями:
+## Локальный запуск через Podman
 
-- `apps/web` — Nuxt 4 frontend;
-- `apps/cms` — Strapi 5 backend.
+Понадобятся Bash 4.4+, Podman, Node.js 22–26, pnpm 11, `curl` и `unzip`.
+На Windows команды можно выполнять в Git Bash.
+`scripts/setup-local.sh` собирает подсветку кода, создаёт `.env` и подготавливает редактор
+Markup Markdown и русские языковые файлы.
 
-Публикации на главной, в архиве и на страницах статей загружаются из Strapi.
-Остальное демонстрационное наполнение использует локальные моки.
-
-## Структура манифестов
-
-- корневой `package.json` управляет общими командами monorepo и инструментами
-  разработки;
-- `apps/web/package.json` содержит только зависимости и команды Nuxt;
-- `apps/cms/package.json` содержит только зависимости и команды Strapi;
-- `pnpm-workspace.yaml` объединяет приложения в workspace;
-- единый корневой `pnpm-lock.yaml` фиксирует зависимости всего monorepo.
-
-Зависимости приложений намеренно не переносятся в корневой манифест.
-
-## Требования
-
-- Node.js 22–26;
-- pnpm 11+.
-
-Для контейнерного запуска нужен Docker с Compose v2.
-
-## Установка
+В Bash из корня репозитория:
 
 ```bash
-pnpm install
-Copy-Item apps/cms/.env.example apps/cms/.env
+pnpm install --frozen-lockfile
+bash scripts/setup-local.sh
+podman compose up -d --build --wait
 ```
 
-Замените тестовые секреты в `apps/cms/.env`. Корневой
-`.env.example` содержит сводный список переменных обоих приложений.
+Если Windows/WSL не перенаправляет порт Podman на localhost, запустите в отдельном
+окне `node ./localhost.mjs` и оставьте его открытым.
 
-## Разработка
+Сайт: <http://localhost:8080/>. Админка: <http://localhost:8080/wp-admin/>.
+При первом открытии завершите обычную установку WordPress: название
+«Ресурсный центр», свои логин, пароль и email. Тема активируется автоматически.
 
-Запустить Nuxt и Strapi одновременно:
+PHP/CSS темы в `theme/` и локальный запрет индексации в `mu-plugins/` подключены
+с компьютера: сохраните файл и обновите страницу. Пересборка не нужна.
+
+Для работы с публикациями скрипт подготовки скачивает бесплатный Markup Markdown
+4.0.2 из каталога WordPress. На существующей установке повторите `bash scripts/setup-local.sh`
+и `podman compose up -d --force-recreate --wait`, чтобы подключить плагины.
+В админке активируйте сначала **Markup Markdown**, затем **Публикации
+Ресурсного центра**. Назначайте авторам штатную роль **Автор**.
+Исходники плагина сайта в `plugins/resource-center-publications/`
+подключены с компьютера и обновляются без пересборки.
+
+Статья и оглавление рендерятся в PHP. Для рендера нужны расширения DOM и
+mbstring. Подсветка кода подключается отдельным локальным скриптом.
+
+## Комплект для FTP
+
+Для упаковки нужен `zip` или системный `tar.exe` на Windows.
+Запустите из корня репозитория после `pnpm install`:
 
 ```bash
-pnpm dev
+bash scripts/build-ftp-package.sh
 ```
 
-- Nuxt: http://localhost:3000
-- Strapi: http://localhost:1337/admin
+Готовый архив появляется в `dist/resource-center-ftp.zip`.
+Сборка использует редактор из локального кеша либо скачивает его из каталога
+WordPress. Если сборочная машина без интернета, передайте официальный
+[`markup-markdown.4.0.2.zip`](https://downloads.wordpress.org/plugin/markup-markdown.4.0.2.zip)
+параметром `--markup-markdown-zip PATH`. Параметр `--core-language-zip PATH` принимает ZIP
+русского выпуска WordPress 6.7.1 или архив с языковыми файлами в корне.
+Инструкция [FTP.md](FTP.md) также входит в архив.
 
-`NUXT_STRAPI_URL` задаёт адрес Strapi для SSR, а
-`NUXT_PUBLIC_STRAPI_URL` — адрес, доступный браузеру. В Docker Compose серверный
-адрес автоматически указывает на сервис `cms`.
+## Повторный локальный запуск
 
-Публикации берутся только из CMS: черновики не показываются, при отсутствии
-опубликованных статей список пуст, при ошибке CMS отображается ошибка без
-подстановки моков. Чтобы добавить статью, откройте Content Manager → Статьи
-в админке Strapi, заполните запись и нажмите Publish.
-Демонстрационные материалы сохраняют свои пометки, форма не отправляет реальные
-обращения. Индексация заблокирована независимо от источника содержимого.
-
-Первый запуск Strapi предложит создать локального администратора.
-
-Отдельный запуск приложения:
+Команды выполняются из корня репозитория.
 
 ```bash
-pnpm --filter @desnica/web dev
-pnpm --filter @desnica/cms dev
+podman compose up -d --build --force-recreate --wait # после правок Dockerfile/php-local.ini/apache-local.conf/compose.yaml
+podman compose stop                             # остановка
+podman compose up -d --wait                      # повторный запуск
 ```
 
-## Docker Compose
+Перенаправление остановите Ctrl+C в его окне; при необходимости снова запустите
+`node ./localhost.mjs`. После перезапуска машины Podman перезапустите помощник,
+чтобы он заново определил её адрес.
 
-Для запуска на сервере по IP следуйте [инструкции развёртывания](docs/hosting.md).
-Для локального запуска с автоматически созданными секретами:
+Данные живут в отдельных томах `desnica-wordpress_mysql_data` и
+`desnica-wordpress_wordpress_data`. `stop`, `up` и пересборка их сохраняют.
+Не используйте `down -v` и не удаляйте тома. `.env` содержит сгенерированные
+локальные пароли БД, исключён из Git; повторный запуск подготовки его не меняет.
+Не меняйте пароли в `.env` после создания MySQL без отдельной смены паролей в БД.
 
-```bash
-node scripts/setup-server.mjs localhost
-docker compose build
-docker compose up -d
-docker compose ps
-```
+Точные образы закреплены по digest: WordPress 6.7.1, PHP 8.3.16,
+Apache 2.4.62, MySQL Community 8.0.40, Linux amd64. Ядро, плагины и темы
+не обновляются через админку локального окружения. Эти версии не являются
+подтверждением конфигурации Timeweb. Индексация заблокирована локальным
+обязательным плагином: HTTP-заголовок, meta robots, robots.txt.
 
-- Nuxt: http://localhost:3000
-- Strapi: http://localhost:1337/admin
-- PostgreSQL доступен сервисам во внутренней сети Compose.
-
-Данные PostgreSQL хранятся в именованном volume `postgres_data`, а загруженные
-в Strapi файлы — в `cms_uploads`. Обычный `docker compose down` и пересоздание
-контейнеров не удаляют эти данные. Команда `docker compose down -v` удаляет оба
-volume вместе с данными.
-
-Генератор не перезаписывает существующий `.env`. Compose требует явно заданные
-секреты и пароль БД; небезопасных значений по умолчанию больше нет.
-Если `.env` уже существует, заполните секреты и публичные URL вручную.
-При TLS на reverse proxy установите `IS_PROXIED=true`.
-База данных на порт хоста не публикуется.
-
-По умолчанию оба сервиса возвращают `X-Robots-Tag: noindex`, в том числе для
-статических файлов. `robots.txt` разрешает обход, чтобы поисковик мог прочитать
-этот заголовок. Это запрет индексации для соблюдающих его поисковиков, а не
-ограничение доступа. Чтобы позднее разрешить индексацию сайта, установите
-`WEB_INDEXING_ALLOWED=true` в `.env` и пересоздайте контейнер `web`.
-Для CMS есть отдельный `CMS_INDEXING_ALLOWED`, который рекомендуется оставить
-`false`. Вне Docker используются `NUXT_INDEXING_ALLOWED` и `INDEXING_ALLOWED`
-соответственно.
-
-Остановить стек:
-
-```bash
-docker compose down
-```
-
-## Проверки
-
-```bash
-pnpm lint
-pnpm typecheck
-pnpm build
-```
+Для проверки FTP-комплекта на отдельной установке запустите
+`podman compose -f compose.yaml -f compose.acceptance.yaml up -d --build --wait`.
+Установка доступна на порту 8081 и использует отдельные тома.
+Инструкция по установке комплекта доступна в [FTP.md](FTP.md).

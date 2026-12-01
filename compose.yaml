@@ -1,119 +1,68 @@
-name: desnica
+name: desnica-wordpress
 
 services:
-  caddy:
-    image: docker.io/library/caddy:2.11.7-alpine@sha256:eb4d35b7452d1ab6171fbdbe8d9275b2301dad6dad92115d91e19fb9b24d510f
-    restart: unless-stopped
-    dns:
-      - 1.1.1.1
-      - 8.8.8.8
-    environment:
-      SITE_ADDRESS: ${SITE_ADDRESS:-anorc.ru}
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      web:
-        condition: service_healthy
-
-  postgres:
-    image: postgres:17-alpine
+  mysql:
+    image: docker.io/library/mysql:8.0.40@sha256:d58ac93387f644e4e040c636b8f50494e78e5afc27ca0a87348b2f577da2b7ff
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${DATABASE_NAME:-strapi}
-      POSTGRES_USER: ${DATABASE_USERNAME:-strapi}
-      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Generate .env with scripts/setup-server.mjs}
+      MYSQL_DATABASE: resource_center
+      MYSQL_USER: resource_center
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Run bash scripts/setup-local.sh first}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run bash scripts/setup-local.sh first}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: [CMD-SHELL, 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=TCP -h 127.0.0.1 -u resource_center resource_center -e "SELECT 1"']
       interval: 5s
       timeout: 5s
-      retries: 10
-      start_period: 10s
-    security_opt:
-      - no-new-privileges:true
+      retries: 30
+      start_period: 30s
 
-  cms:
-    build:
-      context: .
-      dockerfile: apps/cms/Dockerfile
-      args:
-        CMS_BUILD_HEAP_MB: ${CMS_BUILD_HEAP_MB:-2048}
+  wordpress:
+    build: .
     restart: unless-stopped
-    init: true
-    environment:
-      NODE_ENV: production
-      STRAPI_TELEMETRY_DISABLED: "true"
-      HOST: 0.0.0.0
-      PORT: 1337
-      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:1337}
-      IS_PROXIED: ${IS_PROXIED:-false}
-      INDEXING_ALLOWED: ${CMS_INDEXING_ALLOWED:-false}
-      APP_KEYS: ${APP_KEYS:?Generate .env with scripts/setup-server.mjs}
-      API_TOKEN_SALT: ${API_TOKEN_SALT:?Generate .env with scripts/setup-server.mjs}
-      ADMIN_JWT_SECRET: ${ADMIN_JWT_SECRET:?Generate .env with scripts/setup-server.mjs}
-      TRANSFER_TOKEN_SALT: ${TRANSFER_TOKEN_SALT:?Generate .env with scripts/setup-server.mjs}
-      JWT_SECRET: ${JWT_SECRET:?Generate .env with scripts/setup-server.mjs}
-      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Generate .env with scripts/setup-server.mjs}
-      DATABASE_CLIENT: postgres
-      DATABASE_HOST: postgres
-      DATABASE_PORT: 5432
-      DATABASE_NAME: ${DATABASE_NAME:-strapi}
-      DATABASE_USERNAME: ${DATABASE_USERNAME:-strapi}
-      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Generate .env with scripts/setup-server.mjs}
-      DATABASE_SCHEMA: ${DATABASE_SCHEMA:-public}
-      DATABASE_SSL: ${DATABASE_SSL:-false}
     ports:
-      - "${CMS_PORT:-1337}:1337"
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: mysql:3306
+      WORDPRESS_DB_NAME: resource_center
+      WORDPRESS_DB_USER: resource_center
+      WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD:?Run bash scripts/setup-local.sh first}
+      WORDPRESS_CONFIG_EXTRA: |
+        $$wp_local_package = 'ru_RU';
+        define('WP_DEFAULT_THEME', 'resource-center');
+        define('WP_AUTO_UPDATE_CORE', false);
+        define('AUTOMATIC_UPDATER_DISABLED', true);
+        define('DISALLOW_FILE_MODS', true);
+        define('WP_ENVIRONMENT_TYPE', 'local');
     volumes:
-      - cms_uploads:/app/public/uploads
+      - wordpress_data:/var/www/html
+      - ./theme:/var/www/html/wp-content/themes/resource-center:ro
+      - ./mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - type: bind
+        source: ./.dependencies/wordpress-6.7.1-ru_RU
+        target: /var/www/html/wp-content/languages
+        read_only: true
+        bind:
+          create_host_path: false
+      - ./plugins/resource-center-publications:/var/www/html/wp-content/plugins/resource-center-publications:ro
+      - type: bind
+        # Keep the version in sync with scripts/wordpress-dependencies.sh.
+        source: ./.dependencies/markup-markdown-4.0.2/markup-markdown
+        target: /var/www/html/wp-content/plugins/markup-markdown
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
-      postgres:
+      mysql:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:1337/_health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
-      interval: 10s
-      timeout: 3s
-      retries: 10
-      start_period: 60s
-    security_opt:
-      - no-new-privileges:true
-
-  web:
-    build:
-      context: .
-      dockerfile: apps/web/Dockerfile
-    restart: unless-stopped
-    init: true
-    environment:
-      NODE_ENV: production
-      HOST: 0.0.0.0
-      PORT: 3000
-      NUXT_STRAPI_URL: http://cms:1337
-      NUXT_PUBLIC_STRAPI_URL: ${NUXT_PUBLIC_STRAPI_URL:-http://localhost:1337}
-      NUXT_INDEXING_ALLOWED: ${WEB_INDEXING_ALLOWED:-false}
-    ports:
-      - "${WEB_PORT:-3000}:3000"
-    depends_on:
-      cms:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
-      interval: 10s
-      timeout: 3s
-      retries: 5
-      start_period: 20s
-    security_opt:
-      - no-new-privileges:true
+      test: [CMD, php, -r, "exit(@file_get_contents('http://127.0.0.1/wp-login.php') === false ? 1 : 0);"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
 
 volumes:
-  caddy_data:
-  caddy_config:
-  postgres_data:
-  cms_uploads:
+  mysql_data:
+  wordpress_data:

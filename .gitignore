@@ -8,29 +8,16 @@ node_modules/
 !.env.example
 
 # Build output
-.nuxt/
-.output/
 dist/
-build/
-.strapi/
 
-# Local data and uploads
+# Local data
 .tmp/
-apps/wordpress/.dependencies/
-*.db
-*.db-journal
-*.sqlite
-*.sqlite3
-apps/cms/public/uploads/*
-!apps/cms/public/uploads/.gitkeep
+/.dependencies/
 design/
 
 # Logs and caches
 *.log
-*.tsbuildinfo
-.eslintcache
 .cache/
-coverage/
 
 # Editors and operating systems
 .idea/
