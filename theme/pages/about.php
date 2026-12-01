@@ -12,9 +12,14 @@
     <section class="content-section" aria-labelledby="about-directions-heading">
         <h2 id="about-directions-heading">Чем мы занимаемся</h2>
         <ul class="info-card-grid">
-            <?php resource_center_about_link('/services', 'Помогаем создавать доступную среду', 'Консультируем по документам, проектам и оценке доступности.'); ?>
-            <?php resource_center_about_link('/training', 'Делимся знаниями', 'Проводим обучение для команд и помогаем применять принципы инклюзии.'); ?>
-            <?php resource_center_about_link('/ngo', 'Поддерживаем НКО', 'Помогаем организациям развивать практики и обмениваться опытом.'); ?>
+            <?php foreach (array(
+                array('/services', 'Помогаем создавать доступную среду', 'Консультируем по документам, проектам и оценке доступности.'),
+                array('/training', 'Делимся знаниями', 'Проводим обучение для команд и помогаем применять принципы инклюзии.'),
+                array('/ngo', 'Поддерживаем НКО', 'Помогаем организациям развивать практики и обмениваться опытом.'),
+            ) as [$path, $title, $description]) : ?>
+                <?php // resource_center_about_link($path, $title, $description); ?>
+                <li><div class="info-card"><strong><?php echo esc_html($title); ?></strong><span><?php echo esc_html($description); ?></span></div></li>
+            <?php endforeach; ?>
         </ul>
     </section>
     <section class="content-section" aria-labelledby="about-team-heading">
@@ -26,7 +31,7 @@
         <h2 id="about-related-heading">Узнайте больше</h2>
         <ul class="info-card-grid">
             <?php resource_center_about_link('/about/mission', 'Наша миссия', 'Принципы, которые определяют нашу работу.'); ?>
-            <?php resource_center_about_link('/about/documents', 'Уставные документы', 'Документы Ресурсного центра и их текстовые версии.'); ?>
+            <?php resource_center_about_link('/about/documents', 'Уставные документы', 'Документы Ресурсного центра для ознакомления.'); ?>
             <?php resource_center_about_link('/about/reports', 'Годовая отчётность', 'Материалы о работе центра по годам.'); ?>
         </ul>
     </section>

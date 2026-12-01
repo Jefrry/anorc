@@ -1,5 +1,6 @@
 <?php
 defined('ABSPATH') || exit;
+/*
 $reports = resource_center_reports();
 $selected_year = resource_center_selected_report_year();
 $selected_report = $reports[$selected_year] ?? null;
@@ -92,4 +93,20 @@ get_header();
     </section>
 </div>
 <?php resource_center_contact_band('Остались вопросы по отчётности?', 'Напишите нам — обсудим детали и подскажем, где найти нужную информацию.', 'Связаться с нами'); ?>
+<?php
+*/
+$report_files = resource_center_report_files();
+get_header();
+?>
+<div class="shell information-page reports-page">
+    <?php resource_center_breadcrumbs('Годовая отчётность', array(array('О нас', '/about'))); ?>
+    <h1>Годовая отчётность</h1>
+    <?php if ($report_files) : ?>
+        <ul class="report-files">
+            <?php foreach ($report_files as $name) : ?>
+                <li><a href="<?php echo esc_url(get_theme_file_uri('/assets/reports') . '/' . rawurlencode($name)); ?>" download><?php echo esc_html(pathinfo($name, PATHINFO_FILENAME) . ' (PDF)'); ?></a></li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+</div>
 <?php get_footer(); ?>

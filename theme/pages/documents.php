@@ -1,7 +1,7 @@
 <?php
 defined('ABSPATH') || exit;
 $documents = resource_center_documents();
-$selected_id = resource_center_selected_document();
+// $selected_id = resource_center_selected_document();
 get_header();
 ?>
 <div class="shell information-page documents-page" data-document-page>
@@ -20,7 +20,9 @@ get_header();
                         <?php if ($file) : ?><p class="document-metadata"><?php echo esc_html($file['format'] . ' · ' . size_format($file['bytes'], 1)); ?></p><?php endif; ?>
                     </div>
                     <div class="document-actions">
+                        <?php /*
                         <a class="action secondary" data-document-link href="<?php echo esc_url(add_query_arg('document', $id, home_url('/about/documents')) . '#document-reader'); ?>">Читать на сайте</a>
+                        */ ?>
                         <?php if ($file) : ?>
                             <a class="action secondary" href="<?php echo esc_url($file['href']); ?>" download>Скачать <?php echo esc_html($file['format']); ?></a>
                         <?php else : ?><span class="document-unavailable" aria-disabled="true">Файл пока недоступен</span><?php endif; ?>
@@ -29,6 +31,7 @@ get_header();
             <?php endforeach; ?>
         </div>
     </section>
+    <?php /*
     <div class="content-section document-reading-layout">
         <nav class="document-toc" aria-labelledby="documents-toc-title">
             <p id="documents-toc-title">Содержание</p>
@@ -56,8 +59,11 @@ get_header();
             <p class="document-error" data-document-error<?php echo isset($documents[$selected_id]) ? ' hidden' : ''; ?>><?php echo esc_html('Документ с идентификатором «' . $selected_id . '» не найден. Выберите документ из списка выше.'); ?></p>
         </section>
     </div>
+    */ ?>
 </div>
+<?php /*
 <div id="documents-help">
     <?php resource_center_contact_band('Не нашли нужный документ?', 'Напишите нам — подскажем, где найти нужную информацию.', 'Связаться с нами'); ?>
 </div>
+*/ ?>
 <?php get_footer(); ?>

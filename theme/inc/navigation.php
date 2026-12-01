@@ -9,13 +9,16 @@ function resource_center_navigation_items(): array
             array('Уставные документы', '/about/documents'),
             array('Годовая отчётность', '/about/reports'),
         )),
+        /*
         array('services', 'Услуги', '/services', array_map(
             static fn(array $service): array => array($service['title'], $service['path']),
             resource_center_services()
         )),
+        */
+        array('services', 'Услуги', '/services', array()),
         array('training', 'Обучение', '/training', array()),
         array('news', 'Новости', '/news', array()),
-        array('ngo', 'Работа НКО', '/ngo', array()),
+        // array('ngo', 'Работа НКО', '/ngo', array()),
         array('contacts', 'Контакты', '/contacts', array()),
     );
 }

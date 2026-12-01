@@ -1,6 +1,7 @@
 <?php
 defined('ABSPATH') || exit;
 
+/*
 function resource_center_reports(): array
 {
     // Preserve the existing preview years and text; these are not approved annual reports.
@@ -21,4 +22,17 @@ function resource_center_reports(): array
 function resource_center_selected_report_year(): string
 {
     return resource_center_query_value('year', '2025');
+}
+*/
+
+function resource_center_report_files(): array
+{
+    $files = array();
+    foreach (glob(get_theme_file_path('/assets/reports') . '/*') ?: array() as $path) {
+        if (strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'pdf' && is_file($path) && is_readable($path)) {
+            $files[] = basename($path);
+        }
+    }
+    rsort($files, SORT_NATURAL | SORT_FLAG_CASE);
+    return $files;
 }

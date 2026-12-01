@@ -22,9 +22,11 @@
                         <div class="service-card-copy">
                             <h3><?php echo esc_html($service['title']); ?></h3>
                             <p><?php echo esc_html($service['description']); ?></p>
+                            <?php /*
                             <a href="<?php echo esc_url(home_url($service['path'])); ?>" aria-label="<?php echo esc_attr('Подробнее об услуге: ' . $service['title']); ?>">
                                 Подробнее <?php resource_center_service_arrow(); ?>
                             </a>
+                            */ ?>
                         </div>
                     </article>
                 </li>

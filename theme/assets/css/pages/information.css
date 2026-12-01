@@ -9,10 +9,11 @@
 .content-section { margin-top: 3rem; }
 .info-card-grid { display: grid; list-style: none; gap: 1rem; margin: 0; padding: 0; }
 .info-card-grid > li { min-width: 0; }
-.info-link-card { display: flex; align-items: center; gap: .75rem; height: 100%; min-height: 3rem; padding: 1rem; border: 1px solid #d8e2ec; border-radius: .5rem; color: #17283b; background: white; text-decoration: none; }
+.info-card, .info-link-card { height: 100%; min-height: 3rem; padding: 1rem; border: 1px solid #d8e2ec; border-radius: .5rem; color: #17283b; background: white; }
+.info-link-card { display: flex; align-items: center; gap: .75rem; text-decoration: none; }
 .info-link-card > span:first-child { min-width: 0; flex: 1; }
-.info-link-card strong { display: block; font-size: 1rem; line-height: 1.5rem; font-weight: 600; overflow-wrap: anywhere; }
-.info-link-card strong + span { display: block; margin-top: .25rem; color: #4b5e73; font-size: 1rem; line-height: 1.5rem; overflow-wrap: anywhere; }
+.info-card strong, .info-link-card strong { display: block; font-size: 1rem; line-height: 1.5rem; font-weight: 600; overflow-wrap: anywhere; }
+.info-card strong + span, .info-link-card strong + span { display: block; margin-top: .25rem; color: #4b5e73; font-size: 1rem; line-height: 1.5rem; overflow-wrap: anywhere; }
 .info-link-card > span:last-child { flex-shrink: 0; color: #2455a6; }
 .info-link-card:hover { border-color: #2455a6; color: #17283b; background: #eaf2fa; text-decoration: none; }
 .information-contact { margin-top: 3rem; margin-bottom: 2.5rem; }

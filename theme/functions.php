@@ -59,12 +59,14 @@ add_action('wp_enqueue_scripts', static function () {
         }
     }
     wp_enqueue_script('resource-center-navigation', get_theme_file_uri('/assets/navigation.js'), array(), (string) filemtime(get_theme_file_path('/assets/navigation.js')), true);
+    /*
     if ($page && $page['template'] === 'documents') {
         wp_enqueue_script('resource-center-documents', get_theme_file_uri('/assets/documents.js'), array(), (string) filemtime(get_theme_file_path('/assets/documents.js')), true);
     }
     if ($page && $page['template'] === 'reports') {
         wp_enqueue_script('resource-center-reports', get_theme_file_uri('/assets/reports.js'), array(), (string) filemtime(get_theme_file_path('/assets/reports.js')), true);
     }
+    */
     if ($page && $page['template'] === 'news') {
         $file = '/assets/publication-archive.js';
         wp_enqueue_script('resource-center-publication-archive', get_theme_file_uri($file), array(), (string) filemtime(get_theme_file_path($file)), true);
