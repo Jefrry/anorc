@@ -1,4 +1,4 @@
-name: desnica-wordpress
+name: anorc-wordpress
 
 services:
   mysql:

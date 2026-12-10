@@ -1,4 +1,4 @@
-name: desnica-wordpress-acceptance
+name: anorc-wordpress-acceptance
 
 services:
   wordpress:
